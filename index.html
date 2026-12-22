@@ -114,7 +114,6 @@ footer span{opacity:.45;font-size:12px;cursor:pointer}
 .order-actions button{flex:1;padding:10px;font-size:13px}
 .btn-confirm{background:#16a34a!important}
 .btn-cancel{background:#dc2626!important}
-.btn-wa{background:#25D366!important}
 body.dark{background:#0f172a;color:#e2e8f0}
 body.dark .card,body.dark .box,body.dark .feat,body.dark .a-card,body.dark .a-stat,body.dark .modal-box{background:#1e293b;color:#e2e8f0}
 body.dark .feat p,body.dark .a-card p.s,body.dark .admin-main .sub{color:#94a3b8}
@@ -204,7 +203,7 @@ body.dark .tabs2 button{background:#334155;color:#fff}
       <h1 data-i18n="hero_title">Tumaini Moja Car Rental</h1>
       <p data-i18n="hero_sub">Magari safi, bei nafuu, Dar es Salaam</p>
       <button onclick="go('cars')" data-i18n="hero_btn">Angalia Magari</button>
-      <button onclick="go('account')" style="margin-top:10px;background:#fff;color:#000" data-i18n="hero_account">👤 Fungua Akaunti </button>
+      <button onclick="go('account')" style="margin-top:10px;background:#fff;color:#000" data-i18n="hero_account">👤 Fungua Akaunti Bure</button>
     </div>
     <div class="dots" id="dots"></div>
   </header>
@@ -289,10 +288,17 @@ body.dark .tabs2 button{background:#334155;color:#fff}
 
 <section id="contact">
   <h2 data-i18n="contact_title">Mawasiliano</h2>
-  <div class="box">
+  <div class="box" style="text-align:center">
+    <p style="font-size:40px;margin:0">📞</p>
     <p>📍 Dar es Salaam, Tanzania</p>
-    <p>📞 <span data-i18n="phone_label">Simu / WhatsApp:</span> <b data-i18n="phone_placeholder"> 0769872040 </b></p>
+    <p style="font-size:24px;font-weight:bold;margin:6px 0">0769 872 040</p>
+    <p><span data-i18n="phone_label">Simu / WhatsApp:</span> <b>0769 872 040</b></p>
     <p>🕐 <span data-i18n="hours">Wazi kila siku, saa 2 asubuhi mpaka saa 2 usiku</span></p>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <a href="tel:+255769872040" style="flex:1;background:#0b5cad;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold;display:block" data-i18n="call_btn">📞 Piga Simu</a>
+      <a href="https://wa.me/255769872040?text=Nasalam%2C%20nataka%20kukodi%20gari%20Tumaini%20Moja" target="_blank" style="flex:1;background:#25D366;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold;display:block" data-i18n="wa_btn">💬 WhatsApp</a>
+    </div>
+    <p style="font-size:12px;color:#888;margin-top:12px" data-i18n="mpesa_note">M-Pesa: 0769 872 040 - Tumaini Moja</p>
   </div>
 </section>
 
@@ -517,9 +523,21 @@ async function loadMyOrders(){
       let st=b.status||'pending';
       let tag = st==='confirmed' ? `<span style="display:inline-block;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:bold;margin-left:6px">${t('status_confirmed')}</span>` : st==='cancelled' ? `<span style="display:inline-block;background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:bold;margin-left:6px">${t('status_cancelled')}</span>` : `<span style="display:inline-block;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:bold;margin-left:6px">${t('status_pending')}</span>`;
       let reason = st==='cancelled' && b.cancelReason ? `<span style="color:#dc2626;font-weight:bold">${t('reason_label')}: ${b.cancelReason}</span>` : '';
-      return `<div class="my-order"><b>${b.carName}</b> ${tag}<span>📅 ${b.startDate} - ${b.endDate} • ${b.days} ${t('days_word')}</span><span><b>TSh ${Number(b.total||0).toLocaleString()}</b></span>${reason}</div>`;
+      let payBox='';
+      if(st==='confirmed'){
+        if(b.paymentStatus==='paid'){ payBox=`<div style="background:#dcfce7;padding:10px;border-radius:10px;margin-top:8px;font-size:13px"><b>✅ IMELIPWA - Asante!</b><span style="display:block">Kodi: ${b.mpesaCode||''}</span><span style="display:block">Gari lako limehifadhiwa. Tutawasiliana nawe.</span></div>`; }
+        else if(b.mpesaCode){ payBox=`<div style="background:#fef3c7;padding:10px;border-radius:10px;margin-top:8px;font-size:13px"><b>⏳ Tunasubiri Admin athibitishe malipo</b><span style="display:block">Kodi uliyotuma: <b>${b.mpesaCode}</b></span></div>`; }
+        else{ payBox=`<div style="background:#e8f0fe;padding:12px;border-radius:10px;margin-top:8px;font-size:13px"><b style="color:#0b5cad">💳 LIPA SASA KUPATA GARI</b><span style="display:block;margin-top:4px">1. Tuma <b>TSh ${Number(b.total||0).toLocaleString()}</b> kwa M-Pesa: <b>0769 872 040</b> (Tumaini Moja)</span><span style="display:block">2. Andika Kodi ya M-Pesa hapa:</span><input id="mpesa-${b.id}" placeholder="Mfano: QW12ABC345" style="margin:8px 0"><button onclick="submitPayment('${b.id}')" style="background:#16a34a">Nimelipa - Tuma Kodi →</button></div>`; }
+      }
+      if(st==='pending') payBox=`<span style="color:#888">Subiri Admin akubali kwanza ndipo ulipe.</span>`;
+      return `<div class="my-order"><b>${b.carName}</b> ${tag}<span>📅 ${b.startDate} - ${b.endDate} • ${b.days} ${t('days_word')}</span><span><b>TSh ${Number(b.total||0).toLocaleString()}</b></span>${reason}${payBox}</div>`;
     }).join(''):t('no_orders');
   }catch(e){ document.getElementById('myOrders').innerHTML=t('failed')+': '+e.message; }
+}
+async function submitPayment(id){
+  let code=document.getElementById('mpesa-'+id).value.trim().toUpperCase();
+  if(!code||code.length<5) return alert(lang==='sw'?'Andika Kodi sahihi ya M-Pesa':'Enter correct M-Pesa code');
+  try{ await db.collection('bookings').doc(id).update({mpesaCode:code}); alert(lang==='sw'?'Kodi imetumwa! Subiri Admin athibitishe.':'Code sent! Wait for Admin.'); loadMyOrders(); }catch(e){ alert(e.message); }
 }
 function reloadCars(){
   document.getElementById('carsError').textContent='';
@@ -561,7 +579,7 @@ async function sendBooking(){
     await db.collection("bookings").add({carId:selected.id,carName:selected.name,customerName:custName.value,
       phone:custPhone.value,customerEmail:currentCustomer?currentCustomer.email:'',customerId:currentCustomer?currentCustomer.id:'',
       startDate:startDate.value,endDate:endDate.value,days:d,
-      total:d*selected.pricePerDay,status:"pending",cancelReason:"",createdAt:new Date()});
+      total:d*selected.pricePerDay,status:"pending",cancelReason:"",paymentStatus:"unpaid",mpesaCode:"",createdAt:new Date()});
     alert(t('booking_sent'));
     if(currentCustomer) loadMyOrders();
     go('account');
@@ -600,8 +618,15 @@ function renderBookingsHTML(){
   let html = bookingsData.length ? bookingsData.map(b=>{
     let st=b.status||'pending';
     let reason = st==='cancelled' && b.cancelReason ? `<span style="color:#dc2626;font-weight:bold">${t('reason_label')}: ${b.cancelReason}</span>` : '';
-    return `<div class="book-card" onclick="toggleOrder(this)"><span class="arrow">▼</span><b>${b.carName}</b> ${statusTag(st)}<span>👤 ${b.customerName}</span><div class="book-detail" onclick="event.stopPropagation()"><span>📞 ${b.phone}</span><span>📅 ${b.startDate} ${t('to_word')} ${b.endDate} • ${b.days} ${t('days_word')}</span><span><b>TSh ${Number(b.total).toLocaleString()}</b></span>${reason}<br><div class="order-actions">
+    let payInfo='';
+    if(st==='confirmed'){
+      if(b.paymentStatus==='paid') payInfo=`<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold">✅ IMELIPWA - ${b.mpesaCode||''}</span>`;
+      else if(b.mpesaCode) payInfo=`<div style="background:#fef3c7;padding:8px;border-radius:8px;margin-top:6px;font-size:12px"><b>💳 Mteja anadai amelipa! Kodi: ${b.mpesaCode}</b><span style="display:block">Angalia SMS ya M-Pesa kama pesa imeingia.</span></div>`;
+      else payInfo=`<span style="color:#888">⏳ Mteja hajalipa bado</span>`;
+    }
+    return `<div class="book-card" onclick="toggleOrder(this)"><span class="arrow">▼</span><b>${b.carName}</b> ${statusTag(st)}<span>👤 ${b.customerName}</span><div class="book-detail" onclick="event.stopPropagation()"><span>📞 ${b.phone}</span><span>📅 ${b.startDate} ${t('to_word')} ${b.endDate} • ${b.days} ${t('days_word')}</span><span><b>TSh ${Number(b.total).toLocaleString()}</b></span>${reason}${payInfo}<br><div class="order-actions">
       ${st!=='confirmed' ? `<button class="btn-confirm" onclick="confirmOrder('${b.id}')">${t('btn_confirm')}</button>` : ''}
+      ${st==='confirmed' && b.mpesaCode && b.paymentStatus!=='paid' ? `<button class="btn-confirm" onclick="markPaid('${b.id}')">✅ Nimelipwa</button>` : ''}
       ${st!=='cancelled' ? `<button class="btn-cancel" onclick="openCancelModal('${b.id}')">${t('btn_cancel')}</button>` : ''}
     </div><a href="https://wa.me/255${String(b.phone||'').replace(/^0/,'')}" target="_blank" style="display:inline-block;margin-top:8px;background:#25D366;color:#fff;padding:7px 14px;border-radius:20px;font-size:12px;text-decoration:none;font-weight:bold">${t('whatsapp_customer')}</a></div></div>`;
   }).join('') : t('no_bookings');
@@ -612,6 +637,10 @@ async function confirmOrder(id){
   if(!confirm(t('confirm_q'))) return;
   try{ await db.collection('bookings').doc(id).update({status:'confirmed'}); alert(t('order_confirmed')); }
   catch(e){ alert(t('failed')+': '+e.message); }
+}
+async function markPaid(id){
+  if(!confirm(lang==='sw'?'Umehakika umepokea pesa ya M-Pesa?':'Are you sure you received M-Pesa money?')) return;
+  try{ await db.collection('bookings').doc(id).update({paymentStatus:'paid'}); alert(lang==='sw'?'Imethibitishwa IMELIPWA!':'Confirmed PAID!'); }catch(e){ alert(e.message); }
 }
 function openCancelModal(id){
   cancelBookingId=id;
@@ -636,7 +665,7 @@ function loadBookings(){
     document.getElementById('statBookings').textContent = bookingsData.length;
     document.getElementById('statPending').textContent = bookingsData.filter(b=>(b.status||'pending')==="pending").length;
     document.getElementById('orderBadge').textContent = bookingsData.filter(b=>(b.status||'pending')==="pending").length;
-    document.getElementById('statMoney').textContent = 'TSh ' + bookingsData.filter(b=>b.status==='confirmed').reduce((s,b)=>s+Number(b.total||0),0).toLocaleString();
+    document.getElementById('statMoney').textContent = 'TSh ' + bookingsData.filter(b=>b.paymentStatus==='paid').reduce((s,b)=>s+Number(b.total||0),0).toLocaleString();
     renderBookingsHTML();
   });
 }
@@ -650,7 +679,7 @@ const TR={
   book_title:{sw:'Book Gari',en:'Book a Car'}, no_car:{sw:'Bado hujachagua gari.',en:'You have not chosen a car yet.'}, go_cars:{sw:'Nenda Magari uchague.',en:'Go to Cars and choose.'},
   pickup:{sw:'Tarehe ya kuchukua',en:'Pickup Date'}, return:{sw:'Tarehe ya kurudisha',en:'Return Date'}, send_booking:{sw:'Tuma Booking',en:'Send Booking'}, booking_hint:{sw:'Ingia kwenye akaunti yako ili ujaze kiotomatiki. Au jaza hapa chini.',en:'Login to auto-fill. Or fill below.'}, login_here:{sw:'Ingia hapa',en:'Login here'},
   about_title:{sw:'Kuhusu Sisi',en:'About Us'}, about_p1:{sw:'Tumaini Moja Car Rental ni biashara ya kukodisha magari Dar es Salaam. Tunatoa magari safi na yenye uhakika kwa safari za mjini, harusi, biashara na familia.',en:'Tumaini Moja Car Rental is a car rental business in Dar es Salaam. We offer clean and reliable cars for city trips, weddings, business and family.'}, about_p2:{sw:'Lengo letu ni rahisi: mteja apate gari zuri, kwa bei ya haki, bila usumbufu.',en:'Our goal is simple: you get a good car, at a fair price, without stress.'},
-  contact_title:{sw:'Mawasiliano',en:'Contact'}, phone_label:{sw:'Simu / WhatsApp:',en:'Phone / WhatsApp:'}, phone_placeholder:{sw:'0769872040',en:'PUT YOUR NUMBER HERE'}, hours:{sw:'Wazi kila siku, saa 2 asubuhi mpaka saa 2 usiku',en:'Open daily, 8am to 8pm'},
+  contact_title:{sw:'Mawasiliano',en:'Contact'}, phone_label:{sw:'Simu / WhatsApp:',en:'Phone / WhatsApp:'}, hours:{sw:'Wazi kila siku, saa 2 asubuhi mpaka saa 2 usiku',en:'Open daily, 8am to 8pm'}, call_btn:{sw:'📞 Piga Simu',en:'📞 Call Now'}, wa_btn:{sw:'💬 WhatsApp',en:'💬 WhatsApp'}, mpesa_note:{sw:'M-Pesa: 0769 872 040 - Tumaini Moja',en:'M-Pesa: 0769 872 040 - Tumaini Moja'},
   account_title:{sw:'👤 Akaunti Yangu',en:'👤 My Account'}, cust_login_tab:{sw:'Ingia',en:'Login'}, cust_signup_tab:{sw:'Jisajili',en:'Sign Up'}, cust_login_btn:{sw:'Ingia Kwenye Akaunti →',en:'Login to Account →'}, no_account_yet:{sw:'Huna akaunti? Bonyeza Jisajili juu.',en:'No account? Click Sign Up above.'}, cust_signup_btn:{sw:'Fungua Akaunti Bure →',en:'Open Free Account →'}, signup_note:{sw:'Akaunti ni bure, huna cha kulipa.',en:'Account is free, nothing to pay.'}, my_orders:{sw:'🧾 Oda Zangu',en:'🧾 My Orders'}, book_another:{sw:'Book Gari Nyingine →',en:'Book Another Car →'}, cust_logout:{sw:'Toka Kwenye Akaunti',en:'Logout'},
   admin_login:{sw:'Admin Login',en:'Admin Login'}, login_btn:{sw:'Ingia',en:'Login'}, admin_sub:{sw:'Car Rental Admin',en:'Car Rental Admin'},
   a_dash:{sw:'🏠 Dashboard',en:'🏠 Dashboard'}, a_add:{sw:'➕ Ongeza Gari',en:'➕ Add Car'}, a_orders:{sw:'🧾 Oda Zote',en:'🧾 All Orders'}, a_cars:{sw:'🚗 Magari Yote',en:'🚗 All Cars'},
@@ -667,7 +696,7 @@ const TR={
   ph_name:{sw:'Jina lako',en:'Your name'}, ph_phone:{sw:'Namba ya simu',en:'Phone number'}, ph_email:{sw:'Email yako',en:'Your email'}, ph_pass:{sw:'Password',en:'Password'}, ph_fullname:{sw:'Jina kamili',en:'Full name'}, ph_phone_ex:{sw:'Namba ya simu - mfano 0769872040',en:'Phone number - e.g. 0769872040'}, ph_pass_create:{sw:'Tengeneza Password (angalau 4)',en:'Create Password (at least 4)'}, ph_admin_email:{sw:'Email ya admin',en:'Admin email'}, ph_admin_pass:{sw:'Password',en:'Password'}, ph_car_ex:{sw:'mfano Toyota RAV4',en:'e.g. Toyota RAV4'}, ph_img:{sw:'Direct link kutoka Postimages',en:'Direct link from Postimages'}, ph_cancel_reason:{sw:'Mfano: Samahani, gari limeisha kwa tarehe hiyo...',en:'E.g: Sorry, car is finished for that date...'},
   fill_all:{sw:'Jaza sehemu zote',en:'Fill all fields'}, pass_short:{sw:'Password iwe angalau herufi 4',en:'Password must be at least 4 characters'}, email_used:{sw:'Email hii tayari inatumika. Ingia badala yake.',en:'This email is already used. Login instead.'}, welcome_new:{sw:'Karibu! Akaunti imefunguliwa.',en:'Welcome! Account created.'}, failed:{sw:'Imeshindikana',en:'Failed'}, fill_email_pass:{sw:'Jaza Email na Password',en:'Fill Email and Password'}, wrong_login:{sw:'Email au Password si sahihi',en:'Wrong Email or Password'}, welcome_back:{sw:'Karibu tena, ',en:'Welcome back, '}, logged_out:{sw:'Umetoka kwenye akaunti',en:'Logged out'},
   status_confirmed:{sw:'✅ IMETHIBITISHWA',en:'✅ CONFIRMED'}, status_cancelled:{sw:'❌ IMECANCELWA',en:'❌ CANCELLED'}, status_pending:{sw:'⏳ INASUBIRI',en:'⏳ PENDING'}, reason_label:{sw:'Sababu',en:'Reason'}, days_word:{sw:'siku',en:'days'}, day_word:{sw:'siku',en:'day'}, total_word:{sw:'Jumla',en:'Total'}, no_orders:{sw:'Bado huna oda. Book gari kwanza!',en:'You have no orders yet. Book a car first!'},
-  no_cars_firebase:{sw:'Hakuna gari kwenye Firebase. Ingia Admin uongeze gari.',en:'No cars in Firebase. Go to Admin and add a car.'}, failed_load_cars:{sw:'Imeshindikana kupakia magari',en:'Failed to load cars'}, available:{sw:'Inapatikana',en:'Available'}, seats_word:{sw:'viti',en:'seats'}, book_this:{sw:'Book Gari Hili',en:'Book This Car'}, no_cars_type:{sw:'Hakuna gari la aina hii kwa sasa.',en:'No cars of this type right now.'}, you_chose:{sw:'Umechagua:',en:'You chose:'}, choose_first:{sw:'Chagua gari kwanza kwenye Magari',en:'Choose a car first in Cars'}, date_error:{sw:'Tarehe ya kurudisha lazima iwe baada ya ya kuchukua',en:'Return date must be after pickup date'}, booking_sent:{sw:'Booking imetumwa. Tutakuwasiliana nawe.',en:'Booking sent. We will contact you.'}, failed_send:{sw:'Imeshindikana kutuma',en:'Failed to send'}, fill_name_price:{sw:'Jaza Jina na Bei',en:'Fill Name and Price'}, car_added:{sw:'Gari limeongezwa',en:'Car added'}, disabled:{sw:'❌ Limezimwa',en:'❌ Disabled'}, enabled:{sw:'✅ Linapatikana',en:'✅ Available'}, enable:{sw:'Iwashe',en:'Enable'}, disable:{sw:'Izime',en:'Disable'}, no_cars_yet:{sw:'Hakuna gari bado.',en:'No cars yet.'}, to_word:{sw:'mpaka',en:'to'}, no_bookings:{sw:'Hakuna booking bado.',en:'No bookings yet.'}, whatsapp_customer:{sw:'WhatsApp Mteja',en:'WhatsApp Customer'}, btn_confirm:{sw:'✅ Confirm',en:'✅ Confirm'}, btn_cancel:{sw:'❌ Cancel',en:'❌ Cancel'}, confirm_q:{sw:'Uthibitishe hii oda?',en:'Confirm this order?'}, order_confirmed:{sw:'Oda imethibitishwa! Mteja ataona ✅ IMETHIBITISHWA',en:'Order confirmed! Customer will see ✅ CONFIRMED'}, must_reason:{sw:'Lazima uandike sababu ya ku-cancel! Mfano: Gari limeisha',en:'You must write a cancel reason! E.g: Car is finished'}, order_cancelled:{sw:'Oda imecancelwa na sababu imetumwa kwa mteja.',en:'Order cancelled and reason sent to customer.'}
+  no_cars_firebase:{sw:'Hakuna gari kwenye Firebase. Ingia Admin uongeze gari.',en:'No cars in Firebase. Go to Admin and add a car.'}, failed_load_cars:{sw:'Imeshindikana kupakia magari',en:'Failed to load cars'}, available:{sw:'Inapatikana',en:'Available'}, seats_word:{sw:'viti',en:'seats'}, book_this:{sw:'Book Gari Hili',en:'Book This Car'}, no_cars_type:{sw:'Hakuna gari la aina hii kwa sasa.',en:'No cars of this type right now.'}, you_chose:{sw:'Umechagua:',en:'You chose:'}, choose_first:{sw:'Chagua gari kwanza kwenye Magari',en:'Choose a car first in Cars'}, date_error:{sw:'Tarehe ya kurudisha lazima iwe baada ya ya kuchukua',en:'Return date must be after pickup date'}, booking_sent:{sw:'Booking imetumwa. Tutawasiliana nawe.',en:'Booking sent. We will contact you.'}, failed_send:{sw:'Imeshindikana kutuma',en:'Failed to send'}, fill_name_price:{sw:'Jaza Jina na Bei',en:'Fill Name and Price'}, car_added:{sw:'Gari limeongezwa',en:'Car added'}, disabled:{sw:'❌ Limezimwa',en:'❌ Disabled'}, enabled:{sw:'✅ Linapatikana',en:'✅ Available'}, enable:{sw:'Iwashe',en:'Enable'}, disable:{sw:'Izime',en:'Disable'}, no_cars_yet:{sw:'Hakuna gari bado.',en:'No cars yet.'}, to_word:{sw:'mpaka',en:'to'}, no_bookings:{sw:'Hakuna booking bado.',en:'No bookings yet.'}, whatsapp_customer:{sw:'WhatsApp Mteja',en:'WhatsApp Customer'}, btn_confirm:{sw:'✅ Confirm',en:'✅ Confirm'}, btn_cancel:{sw:'❌ Cancel',en:'❌ Cancel'}, confirm_q:{sw:'Uthibitishe hii oda?',en:'Confirm this order?'}, order_confirmed:{sw:'Oda imethibitishwa! Mteja ataona ✅ IMETHIBITISHWA',en:'Order confirmed! Customer will see ✅ CONFIRMED'}, must_reason:{sw:'Lazima uandike sababu ya ku-cancel! Mfano: Gari limeisha',en:'You must write a cancel reason! E.g: Car is finished'}, order_cancelled:{sw:'Oda imecancelwa na sababu imetumwa kwa mteja.',en:'Order cancelled and reason sent to customer.'}
 };
 function applyTranslations(){
   document.querySelectorAll('[data-i18n]').forEach(el=>{ let k=el.getAttribute('data-i18n'); if(TR[k]) el.textContent=TR[k][lang]; });
